@@ -1,128 +1,180 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { AppLayout } from '../../components/layout/AppLayout';
+import { DivisionBadge } from '../../components/common/DivisionBadge';
+import { ChatWindow } from '../../components/chat/ChatWindow';
 
 export const CoachDashboard = () => {
-  const { boxers, attendance, notices, addNotice, deleteNotice } = useData();
+  const { user } = useAuth();
+  const { boxers, notices, addNotice, markAttendance } = useData();
+
+  const [activeTab, setActiveTab] = useState('roster');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeDesc, setNoticeDesc] = useState('');
+  const [selectedBoxer, setSelectedBoxer] = useState(boxers[0] || null);
 
-  const lowAttendanceBoxers = boxers.filter(b => b.attendancePct < 60);
+  const [chatMessages, setChatMessages] = useState([
+    { senderId: 'b1', receiverId: 'c1', text: 'Coach, will tomorrow sparring be in full headgear?', timestamp: new Date().toISOString() },
+  ]);
 
   const handleCreateNotice = (e) => {
     e.preventDefault();
-    if (!noticeTitle) return;
-    addNotice({ title: noticeTitle, description: noticeDesc, date: new Date().toISOString().split('T')[0], priority: 'high' });
+    if (!noticeTitle || !noticeDesc) return;
+    addNotice({ id: `n_${Date.now()}`, title: noticeTitle, description: noticeDesc, date: '2026-08-24' });
     setNoticeTitle('');
     setNoticeDesc('');
   };
 
+  const sidebarNav = [
+    { id: 'roster', label: 'Boxer Roster', icon: '🥊', active: activeTab === 'roster', onClick: () => setActiveTab('roster') },
+    { id: 'attendance', label: 'Attendance Register', icon: '📝', active: activeTab === 'attendance', onClick: () => setActiveTab('attendance') },
+    { id: 'notices', label: 'Broadcast Bulletin', icon: '📢', active: activeTab === 'notices', onClick: () => setActiveTab('notices') },
+    { id: 'chat', label: 'Fighter Chat', icon: '💬', active: activeTab === 'chat', onClick: () => setActiveTab('chat') },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        
-        {/* Header */}
-        <div className="bg-blue-950 text-white rounded-2xl p-6 flex justify-between items-center shadow-lg">
+    <AppLayout roleTitle="Head Coach (Pravin Gohil)" navLinks={sidebarNav}>
+      <div className="space-y-8 max-w-6xl mx-auto">
+        {/* Banner */}
+        <div className="bg-slate-900/90 border border-blue-900/60 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-l-8 border-l-red-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">HEAD COACH CONSOLE</span>
-            <h1 className="text-2xl font-black mt-1">Coach Pravin Gohil</h1>
+            <span className="px-3 py-1 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-md">
+              COMMAND CENTER
+            </span>
+            <h1 className="text-3xl font-black tracking-tight mt-2">{user?.name || 'Pravin Gohil'}</h1>
+            <p className="text-xs text-slate-400 mt-1">Batch Management & Fighter Attendance Verification</p>
           </div>
-          <div className="text-right">
-            <span className="block text-2xl font-black text-amber-400">{boxers.length}</span>
-            <span className="text-xs text-slate-300">Active Roster</span>
+
+          <div className="hidden md:flex bg-slate-950/80 p-1.5 rounded-2xl border border-blue-900/40 gap-1">
+            {sidebarNav.map((item) => (
+              <button
+                key={item.id}
+                onClick={item.onClick}
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold uppercase transition cursor-pointer ${
+                  activeTab === item.id ? 'bg-red-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Low Attendance Warning Panel */}
-        {lowAttendanceBoxers.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-            <h3 className="text-xs font-bold text-amber-800 uppercase tracking-wider mb-2">⚠️ Attendance Alerts (&lt; 60%)</h3>
-            <div className="grid sm:grid-cols-2 gap-3">
-              {lowAttendanceBoxers.map(b => (
-                <div key={b.id} className="bg-white p-3 rounded-xl border border-amber-200 flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-slate-800 block">{b.name} ({b.batch})</span>
-                    <span className="text-rose-600 font-semibold">{b.attendancePct}% Attendance Record</span>
+        {/* TAB 1: ROSTER */}
+        {activeTab === 'roster' && (
+          <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-6">
+            <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Active Athlete Roster</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {boxers.map((b) => (
+                <div key={b.id} className="bg-slate-950/70 border border-blue-900/40 p-5 rounded-2xl space-y-3">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="font-black text-white text-sm">{b.name}</h4>
+                      <p className="text-xs text-slate-400">Batch A • ID #{b.id}</p>
+                    </div>
+                    <DivisionBadge weight={b.weight || 68} />
                   </div>
-                  <button className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold rounded-lg transition">
-                    Warn Parent
-                  </button>
+                  <p className="text-xs font-bold text-slate-300 pt-2 border-t border-blue-900/30">
+                    Weight: {b.weight || 68} kg
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        <div className="grid md:grid-cols-3 gap-6">
-          
-          {/* Active Boxers Roster */}
-          <div className="md:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="font-bold text-slate-900 border-b pb-3 mb-4 text-sm uppercase">Boxer Roster & Batch Distribution</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 uppercase">
-                  <tr>
-                    <th className="p-2.5">Name</th>
-                    <th className="p-2.5">Batch</th>
-                    <th className="p-2.5">Weight</th>
-                    <th className="p-2.5">Attendance</th>
-                    <th className="p-2.5">Fee Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {boxers.map(b => (
-                    <tr key={b.id}>
-                      <td className="p-2.5 font-bold text-slate-800">{b.name}</td>
-                      <td className="p-2.5 text-slate-600">{b.batch}</td>
-                      <td className="p-2.5 font-mono">{b.weight} kg</td>
-                      <td className="p-2.5">
-                        <span className={`font-bold ${b.attendancePct < 60 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                          {b.attendancePct}%
-                        </span>
-                      </td>
-                      <td className="p-2.5">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${b.feeStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-                          {b.feeStatus}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Quick Notice Publisher */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <h3 className="font-bold text-slate-900 border-b pb-3 mb-4 text-sm uppercase">Broadcast Notice</h3>
-            <form onSubmit={handleCreateNotice} className="space-y-3">
-              <div>
-                <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">Notice Title</label>
-                <input required type="text" value={noticeTitle} onChange={e => setNoticeTitle(e.target.value)} placeholder="E.g., Sparring Shoes Required" className="w-full border rounded-lg p-2 text-xs" />
-              </div>
-              <div>
-                <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">Details</label>
-                <textarea required rows="3" value={noticeDesc} onChange={e => setNoticeDesc(e.target.value)} placeholder="Full notice body..." className="w-full border rounded-lg p-2 text-xs" />
-              </div>
-              <button type="submit" className="w-full py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs rounded-lg transition">
-                Publish Announcement
-              </button>
-            </form>
-
-            <div className="mt-6 pt-4 border-t border-slate-100">
-              <h4 className="text-xs font-bold text-slate-700 mb-2">Active Notices</h4>
-              <div className="space-y-2">
-                {notices.map(n => (
-                  <div key={n.id} className="p-2 bg-slate-50 border rounded-lg flex justify-between items-center text-xs">
-                    <span className="truncate pr-2 text-slate-800">{n.title}</span>
-                    <button onClick={() => deleteNotice(n.id)} className="text-rose-600 font-bold hover:underline text-[10px]">Delete</button>
+        {/* TAB 2: ATTENDANCE */}
+        {activeTab === 'attendance' && (
+          <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-6">
+            <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Mark Daily Attendance</h3>
+            <div className="divide-y divide-blue-900/30">
+              {boxers.map((b) => (
+                <div key={b.id} className="py-3 flex items-center justify-between">
+                  <span className="font-bold text-sm text-white">{b.name}</span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => markAttendance(b.id, 'Present')}
+                      className="px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-extrabold text-xs rounded-xl hover:bg-emerald-600 hover:text-white transition cursor-pointer"
+                    >
+                      Present
+                    </button>
+                    <button
+                      onClick={() => markAttendance(b.id, 'Absent')}
+                      className="px-3 py-1.5 bg-red-600/20 border border-red-500/40 text-red-400 font-extrabold text-xs rounded-xl hover:bg-red-600 hover:text-white transition cursor-pointer"
+                    >
+                      Absent
+                    </button>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
+        )}
 
-        </div>
+        {/* TAB 3: NOTICES */}
+        {activeTab === 'notices' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-4">
+              <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Publish Bulletin</h3>
+              <form onSubmit={handleCreateNotice} className="space-y-4">
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={noticeTitle}
+                  onChange={(e) => setNoticeTitle(e.target.value)}
+                  className="w-full bg-slate-950 border border-blue-900/40 text-white p-3 text-xs rounded-xl focus:border-red-600 outline-none"
+                />
+                <textarea
+                  placeholder="Details..."
+                  value={noticeDesc}
+                  onChange={(e) => setNoticeDesc(e.target.value)}
+                  className="w-full bg-slate-950 border border-blue-900/40 text-white p-3 text-xs rounded-xl focus:border-red-600 outline-none"
+                  rows="3"
+                />
+                <button type="submit" className="w-full bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase py-3 rounded-xl transition cursor-pointer">
+                  Post Announcement
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-2 bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-3">
+              <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Active Bulletins</h3>
+              {notices.map((n) => (
+                <div key={n.id} className="p-4 bg-slate-950/70 rounded-2xl border border-blue-900/30 space-y-1">
+                  <div className="flex justify-between items-center">
+                    <h4 className="font-extrabold text-sm text-white">{n.title}</h4>
+                    <span className="text-[10px] font-black px-2 py-0.5 bg-red-600/20 text-red-400 border border-red-500/30 rounded">{n.date}</span>
+                  </div>
+                  <p className="text-xs text-slate-400">{n.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: CHAT */}
+        {activeTab === 'chat' && (
+          <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-4">
+            <div className="flex justify-between items-center border-b border-blue-900/40 pb-3">
+              <h3 className="font-black text-white text-base uppercase">Athlete Communications</h3>
+              <select
+                className="bg-slate-950 border border-blue-900/40 text-white text-xs font-bold p-2 rounded-xl"
+                onChange={(e) => setSelectedBoxer(boxers.find((b) => b.id === e.target.value))}
+              >
+                {boxers.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </div>
+            <ChatWindow
+              targetUser={selectedBoxer || { id: 'b1', name: 'Aman Sharma' }}
+              messages={chatMessages}
+              onSendMessage={(msg) => setChatMessages((prev) => [...prev, msg])}
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </AppLayout>
   );
 };

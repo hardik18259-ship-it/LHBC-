@@ -1,117 +1,165 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
+import { AppLayout } from '../../components/layout/AppLayout';
 import { DivisionBadge } from '../../components/common/DivisionBadge';
-import { ChatWindow } from '../../components/chat/ChatWindow';
 import { BoxingTimer } from '../../components/timer/BoxingTimer';
+import { ChatWindow } from '../../components/chat/ChatWindow';
 
 export const BoxerDashboard = () => {
   const { user } = useAuth();
-  const { notices, events, feeRecords, matches } = useData();
-  const [chatMessages, setChatMessages] = useState([
-    { senderId: 'c1', receiverId: user.id, text: 'Keep up the footwork drills Aman! Match scheduled soon.', timestamp: new Date().toISOString() }
+  const { notices, matches, feeRecords } = useData();
+  const [activeTab, setActiveTab] = useState('overview');
+
+  const [messages, setMessages] = useState([
+    {
+      senderId: 'c1',
+      receiverId: user?.id || 'b1',
+      text: 'Bring your mouthguard and headgear for tomorrow Batch A sparring session.',
+      timestamp: new Date().toISOString(),
+    },
   ]);
 
-  const userFee = feeRecords.find(f => f.boxerId === user.id) || { status: 'Paid', amount: 1000, dueDate: '2026-09-05' };
-  const boxerMatches = matches.filter(m => m.boxerId === user.id);
+  const userFee = feeRecords.find((f) => f.boxerId === user?.id) || { status: 'Paid', amount: 1000, dueDate: '2026-09-05' };
+  const boxerMatches = matches.filter((m) => m.boxerId === user?.id);
 
-  const handleSendMessage = (msg) => {
-    setChatMessages(prev => [...prev, msg]);
-  };
+  const sidebarNav = [
+    { id: 'overview', label: 'Fighter Overview', icon: '📊', active: activeTab === 'overview', onClick: () => setActiveTab('overview') },
+    { id: 'timer', label: 'Sparring Timer', icon: '⏱️', active: activeTab === 'timer', onClick: () => setActiveTab('timer') },
+    { id: 'chat', label: 'Message Coach', icon: '💬', active: activeTab === 'chat', onClick: () => setActiveTab('chat') },
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        
-        {/* Header Banner */}
-        <div className="bg-slate-900 text-white rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-lg">
+    <AppLayout roleTitle="Boxer / Athlete" navLinks={sidebarNav}>
+      <div className="space-y-8 max-w-6xl mx-auto">
+        {/* Banner Card */}
+        <div className="bg-slate-900/90 border border-blue-900/60 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-l-8 border-l-red-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-black">{user.name}</h1>
-              <DivisionBadge weight={user.weight || 68} />
+            <div className="flex items-center gap-3 mb-2">
+              <span className="px-3 py-1 bg-red-600 text-white font-black text-[10px] uppercase tracking-widest rounded-md">
+                ATHLETE PORTAL
+              </span>
+              <DivisionBadge weight={user?.weight || 68} />
             </div>
-            <p className="text-xs text-slate-400 mt-1">Batch A (4:30 PM - 6:00 PM) | Athlete ID: {user.id}</p>
+            <h1 className="text-3xl font-black tracking-tight">{user?.name || 'Aman Sharma'}</h1>
+            <p className="text-xs text-slate-400 mt-1">Batch A (4:30 PM - 6:00 PM) • Fighter ID: #{user?.id || 'b1'}</p>
           </div>
-          <div className="flex items-center gap-4 bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700">
-            <div>
-              <span className="text-[10px] text-slate-400 uppercase block">Fee Status</span>
-              <span className={`text-xs font-bold ${userFee.status === 'Paid' ? 'text-emerald-400' : 'text-amber-400'}`}>{userFee.status}</span>
-            </div>
-            <div className="border-l border-slate-700 pl-4">
-              <span className="text-[10px] text-slate-400 uppercase block">Attendance</span>
-              <span className="text-xs font-bold text-blue-400">85%</span>
-            </div>
+
+          <div className="hidden md:flex bg-slate-950/80 p-1.5 rounded-2xl border border-blue-900/40 gap-1">
+            {sidebarNav.map((item) => (
+              <button
+                key={item.id}
+                onClick={item.onClick}
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold uppercase transition cursor-pointer ${
+                  activeTab === item.id ? 'bg-red-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Dashboard Grid */}
-        <div className="grid md:grid-cols-3 gap-6">
-          
-          {/* Main Stats & Matches Column */}
-          <div className="md:col-span-2 space-y-6">
-            
-            {/* Recent Notices */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-slate-900 border-b pb-3 mb-4 text-sm uppercase tracking-wide">Latest Club Notices</h3>
-              <div className="space-y-3">
-                {notices.map(n => (
-                  <div key={n.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-bold text-sm text-slate-800">{n.title}</span>
-                      <span className="text-[10px] text-slate-400">{n.date}</span>
-                    </div>
-                    <p className="text-xs text-slate-600">{n.description}</p>
-                  </div>
-                ))}
+        {/* TAB 1: OVERVIEW */}
+        {activeTab === 'overview' && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-slate-900/90 p-6 rounded-2xl border border-blue-900/50 shadow-md flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-extrabold uppercase text-slate-400">Attendance</p>
+                  <p className="text-3xl font-black text-white mt-1">85%</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-black">
+                  ✓
+                </div>
+              </div>
+
+              <div className="bg-slate-900/90 p-6 rounded-2xl border border-blue-900/50 shadow-md flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-extrabold uppercase text-slate-400">Fee Status</p>
+                  <p className={`text-3xl font-black mt-1 ${userFee.status === 'Paid' ? 'text-emerald-400' : 'text-red-500'}`}>
+                    {userFee.status}
+                  </p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-red-600/10 border border-red-500/30 text-red-400 flex items-center justify-center font-black">
+                  ₹
+                </div>
+              </div>
+
+              <div className="bg-slate-900/90 p-6 rounded-2xl border border-blue-900/50 shadow-md flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-extrabold uppercase text-slate-400">Division</p>
+                  <p className="text-2xl font-black text-white mt-1">Welterweight</p>
+                </div>
+                <div className="w-12 h-12 rounded-2xl bg-blue-600/10 border border-blue-500/30 text-blue-400 flex items-center justify-center font-black">
+                  🥊
+                </div>
               </div>
             </div>
 
-            {/* Boxing Record Table */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-slate-900 border-b pb-3 mb-4 text-sm uppercase tracking-wide">Competitive Match History</h3>
-              {boxerMatches.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No official bouts recorded yet.</p>
-              ) : (
-                <div className="overflow-x-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-4">
+                <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Club Announcements</h3>
+                <div className="space-y-3">
+                  {notices.map((n) => (
+                    <div key={n.id} className="p-4 bg-slate-950/70 rounded-2xl border border-blue-900/30 space-y-1">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-extrabold text-sm text-white">{n.title}</h4>
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-red-600/20 text-red-400 rounded border border-red-500/30">{n.date}</span>
+                      </div>
+                      <p className="text-xs text-slate-400">{n.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md space-y-4">
+                <h3 className="font-black text-white text-base uppercase border-b border-blue-900/40 pb-3">Fight Record</h3>
+                {boxerMatches.length === 0 ? (
+                  <p className="text-xs text-slate-400 py-8 text-center">No official bouts logged.</p>
+                ) : (
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 uppercase">
+                    <thead className="bg-slate-950 text-slate-300 uppercase font-black">
                       <tr>
-                        <th className="p-2">Opponent</th>
-                        <th className="p-2">Tournament</th>
-                        <th className="p-2">Result</th>
-                        <th className="p-2">Score</th>
+                        <th className="p-3">Opponent</th>
+                        <th className="p-3">Tournament</th>
+                        <th className="p-3">Result</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {boxerMatches.map(m => (
+                    <tbody className="divide-y divide-blue-900/30">
+                      {boxerMatches.map((m) => (
                         <tr key={m.id}>
-                          <td className="p-2 font-semibold text-slate-800">{m.opponent}</td>
-                          <td className="p-2 text-slate-600">{m.tournament}</td>
-                          <td className="p-2 font-bold text-emerald-600">{m.result}</td>
-                          <td className="p-2 text-slate-500">{m.score}</td>
+                          <td className="p-3 font-bold text-white">{m.opponent}</td>
+                          <td className="p-3 text-slate-400">{m.tournament}</td>
+                          <td className="p-3 font-black text-emerald-400">{m.result}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
-              )}
+                )}
+              </div>
             </div>
+          </div>
+        )}
 
-            {/* Training Timer */}
+        {/* TAB 2: TIMER */}
+        {activeTab === 'timer' && (
+          <div className="bg-slate-900/90 border border-blue-900/50 text-white rounded-3xl p-8 shadow-xl flex flex-col items-center">
             <BoxingTimer />
           </div>
+        )}
 
-          {/* Coach Messaging Window */}
-          <div className="space-y-6">
-            <ChatWindow 
+        {/* TAB 3: CHAT */}
+        {activeTab === 'chat' && (
+          <div className="bg-slate-900/90 p-6 rounded-3xl border border-blue-900/50 shadow-md">
+            <ChatWindow
               targetUser={{ id: 'c1', name: 'Head Coach Pravin Gohil' }}
-              messages={chatMessages}
-              onSendMessage={handleSendMessage}
+              messages={messages}
+              onSendMessage={(msg) => setMessages((prev) => [...prev, msg])}
             />
           </div>
-
-        </div>
+        )}
       </div>
-    </div>
+    </AppLayout>
   );
 };

@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+@layer utilities {
+  .bg-ring-slate {
+    background-color: #0b1329;
+  }
+  .bg-ring-blue {
+    background-color: #1e293b;
+  }
+  .border-ring-red {
+    border-color: #dc2626;
+  }
+}
+
+/* Smooth anchor scrolling for navbar links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Hero load entrance */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero {
+  opacity: 0;
+  animation: heroRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+
+/* Scroll-reveal transition */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
