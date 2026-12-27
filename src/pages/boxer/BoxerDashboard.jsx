@@ -12,6 +12,8 @@ const SESSION_KEY = 'lionheart_auth_user';
 const ATTENDANCE_KEY = 'lh_boxer_attendance_records';
 const GEAR_KEY = 'lh_boxer_gear_checklist';
 const PROFILE_KEY = 'lh_boxer_profiles';
+const WEIGHT_LOG_KEY = 'lh_boxer_weight_logs';
+const FEE_HISTORY_KEY = 'lh_boxer_fee_history';
 
 const CLUB_STANDARDS_ITEMS = [
   'MONDAY – FRIDAY BATCHES',
@@ -63,9 +65,7 @@ const DEFAULT_NOTICES = [
   },
 ];
 
-const PUBLIC_HOLIDAYS_MMDD = new Set(['01-26', '08-15', '10-02', '12-25']);
-
-const WEIGHT_HISTORY = [
+const DEFAULT_WEIGHT_HISTORY = [
   { label: 'Wk 1', value: 64.5 },
   { label: 'Wk 2', value: 63.8 },
   { label: 'Wk 3', value: 63.2 },
@@ -73,6 +73,28 @@ const WEIGHT_HISTORY = [
   { label: 'Wk 5', value: 62.1 },
   { label: 'Wk 6', value: 61.5 },
 ];
+
+const DEFAULT_COACH_NOTES = [
+  {
+    id: 'c1',
+    session: 'Heavy Bag & Guard',
+    note: 'Keep elbows tucked on body hooks and reset hands to chin after every combination.',
+    by: 'Coach Pravin Gohil',
+  },
+  {
+    id: 'c2',
+    session: 'Footwork Check',
+    note: 'Balance on pivots improved; ready for controlled partner defense drills.',
+    by: 'Coach Pravin Gohil',
+  },
+];
+
+const DEFAULT_FEE_HISTORY = [
+  { id: 'f1', period: 'Entry Fee', amount: '₹500', receipt: 'Desk #104', status: 'Verified' },
+  { id: 'f2', period: 'Current Month', amount: '₹1,000', receipt: 'Pending Receipt', status: 'Pending' },
+];
+
+const PUBLIC_HOLIDAYS_MMDD = new Set(['01-26', '08-15', '10-02', '12-25']);
 
 const SKILL_BREAKDOWN = [
   { label: 'Stamina', value: 35, color: '#059669' },
@@ -124,7 +146,7 @@ export const BoxerDashboard = () => {
   const auth = useAuth() || {};
   const [activeTab, setActiveTab] = useState('overview');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [, setProfileVersion] = useState(0);
+  const [profileVersion, setProfileVersion] = useState(0);
 
   const sessionUser = readJson(SESSION_KEY, null);
   const profiles = readJson(PROFILE_KEY, {});
@@ -137,10 +159,39 @@ export const BoxerDashboard = () => {
 
   const userKey = (baseUser.email || 'guest').toLowerCase();
   const savedProfile = profiles[userKey] || {};
-  const currentWeight =
-    savedProfile.weight ??
-    baseUser.weight ??
-    WEIGHT_HISTORY[WEIGHT_HISTORY.length - 1]?.value;
+
+  const [weightHistory, setWeightHistory] = useState(() => {
+    const all = readJson(WEIGHT_LOG_KEY, {});
+    return Array.isArray(all[userKey]) && all[userKey].length > 0
+      ? all[userKey]
+      : DEFAULT_WEIGHT_HISTORY;
+  });
+  const [weightInput, setWeightInput] = useState('');
+  const [weightError, setWeightError] = useState('');
+
+  const [feeHistory, setFeeHistory] = useState(() => {
+    const all = readJson(FEE_HISTORY_KEY, {});
+    return Array.isArray(all[userKey]) && all[userKey].length > 0
+      ? all[userKey]
+      : DEFAULT_FEE_HISTORY;
+  });
+  const [receiptPeriod, setReceiptPeriod] = useState('');
+  const [receiptRef, setReceiptRef] = useState('');
+
+  useEffect(() => {
+    const all = readJson(WEIGHT_LOG_KEY, {});
+    all[userKey] = weightHistory;
+    localStorage.setItem(WEIGHT_LOG_KEY, JSON.stringify(all));
+  }, [weightHistory, userKey]);
+
+  useEffect(() => {
+    const all = readJson(FEE_HISTORY_KEY, {});
+    all[userKey] = feeHistory;
+    localStorage.setItem(FEE_HISTORY_KEY, JSON.stringify(all));
+  }, [feeHistory, userKey]);
+
+  const latestWeight = weightHistory[weightHistory.length - 1]?.value;
+  const currentWeight = savedProfile.weight ?? baseUser.weight ?? latestWeight;
   const weightClassBadge = getWeightClassBadge(currentWeight);
 
   const user = {
@@ -202,6 +253,49 @@ export const BoxerDashboard = () => {
     );
   };
 
+  const handleAddWeight = (e) => {
+    e.preventDefault();
+    const parsed = Number(weightInput);
+    if (!Number.isFinite(parsed) || parsed < 20 || parsed > 200) {
+      setWeightError('Enter a valid weight between 20 and 200 kg.');
+      return;
+    }
+    const rounded = Math.round(parsed * 10) / 10;
+    const nextEntry = { label: `Log ${weightHistory.length + 1}`, value: rounded };
+    setWeightHistory((prev) => [...prev, nextEntry]);
+
+    const allProfiles = readJson(PROFILE_KEY, {});
+    allProfiles[userKey] = {
+      ...(allProfiles[userKey] || {}),
+      weight: rounded,
+      weightClass: getWeightClassBadge(rounded),
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(allProfiles));
+    setProfileVersion((v) => v + 1);
+    setWeightInput('');
+    setWeightError('');
+  };
+
+  const handleAddReceipt = (e) => {
+    e.preventDefault();
+    const cleanPeriod = receiptPeriod.trim();
+    const cleanRef = receiptRef.trim();
+    if (!cleanPeriod || !cleanRef) return;
+    setFeeHistory((prev) => [
+      {
+        id: `fee-${Date.now()}`,
+        period: cleanPeriod,
+        amount: '₹1,000',
+        receipt: cleanRef,
+        status: 'Pending',
+      },
+      ...prev,
+    ]);
+    setReceiptPeriod('');
+    setReceiptRef('');
+  };
+
   const handleLogout = () => {
     setDrawerOpen(false);
     if (typeof auth.logout === 'function') auth.logout();
@@ -234,17 +328,28 @@ export const BoxerDashboard = () => {
     return seg;
   });
 
-  const minW = Math.min(...WEIGHT_HISTORY.map((w) => w.value)) - 1;
-  const maxW = Math.max(...WEIGHT_HISTORY.map((w) => w.value)) + 1;
-  const linePoints = WEIGHT_HISTORY.map((item, idx) => {
-    const x = 40 + (idx * 320) / (WEIGHT_HISTORY.length - 1);
-    const y = 140 - ((item.value - minW) / (maxW - minW)) * 105;
+  const minW = Math.min(...weightHistory.map((w) => w.value)) - 1;
+  const maxW = Math.max(...weightHistory.map((w) => w.value)) + 1;
+  const spanW = Math.max(1, maxW - minW);
+  const linePoints = weightHistory.map((item, idx) => {
+    const x =
+      weightHistory.length === 1
+        ? 200
+        : 40 + (idx * 320) / (weightHistory.length - 1);
+    const y = 140 - ((item.value - minW) / spanW) * 105;
     return { ...item, x, y };
   });
   const polylinePoints = linePoints.map((p) => `${p.x},${p.y}`).join(' ');
-  const areaPoints = `40,145 ${polylinePoints} 360,145`;
+  const firstX = linePoints[0]?.x ?? 40;
+  const lastX = linePoints[linePoints.length - 1]?.x ?? 360;
+  const areaPoints = `${firstX},145 ${polylinePoints} ${lastX},145`;
+
+  const firstWeight = weightHistory[0]?.value ?? 0;
+  const weightDelta = Math.round((latestWeight - firstWeight) * 10) / 10;
+  const weightDeltaPct = firstWeight ? ((weightDelta / firstWeight) * 100).toFixed(1) : '0.0';
 
   const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeTab)?.label || 'Overview';
+  void profileVersion;
 
   return (
     <div className="min-h-screen relative flex flex-col bg-slate-50/85 text-slate-900 font-sans antialiased overflow-x-hidden">
@@ -289,18 +394,10 @@ export const BoxerDashboard = () => {
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-slate-200">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <img
-                    src={lionHeartLogo}
-                    alt="Lion Heart"
-                    className="h-9 w-auto object-contain shrink-0"
-                  />
+                  <img src={lionHeartLogo} alt="Lion Heart" className="h-9 w-auto object-contain shrink-0" />
                   <div className="leading-none min-w-0">
-                    <p className="text-sm font-black uppercase tracking-wider text-slate-900 truncate">
-                      Lion Heart
-                    </p>
-                    <p className="text-[10px] font-bold text-[#C8102E] mt-1 truncate">
-                      {user.lhbcId}
-                    </p>
+                    <p className="text-sm font-black uppercase tracking-wider text-slate-900 truncate">Lion Heart</p>
+                    <p className="text-[10px] font-bold text-[#C8102E] mt-1 truncate">{user.lhbcId}</p>
                   </div>
                 </div>
                 <button
@@ -314,9 +411,7 @@ export const BoxerDashboard = () => {
               </div>
 
               <div className="mt-4 px-2">
-                <p className="text-xs font-black uppercase tracking-wide text-slate-900 truncate">
-                  {user.name}
-                </p>
+                <p className="text-xs font-black uppercase tracking-wide text-slate-900 truncate">{user.name}</p>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
                   Attendance Marked by Coach Only
                 </p>
@@ -391,18 +486,10 @@ export const BoxerDashboard = () => {
             </button>
 
             <Link to="/" className="group inline-flex items-center gap-3">
-              <img
-                src={lionHeartLogo}
-                alt="Lion Heart Boxing Club"
-                className="h-10 w-auto object-contain shrink-0"
-              />
+              <img src={lionHeartLogo} alt="Lion Heart Boxing Club" className="h-10 w-auto object-contain shrink-0" />
               <div className="leading-none">
-                <span className="block text-base font-black uppercase tracking-[0.06em] text-slate-900">
-                  Lion Heart
-                </span>
-                <span className="block text-[9px] font-bold uppercase tracking-[0.24em] text-[#C8102E] mt-1">
-                  Boxing Club
-                </span>
+                <span className="block text-base font-black uppercase tracking-[0.06em] text-slate-900">Lion Heart</span>
+                <span className="block text-[9px] font-bold uppercase tracking-[0.24em] text-[#C8102E] mt-1">Boxing Club</span>
               </div>
             </Link>
           </div>
@@ -448,9 +535,7 @@ export const BoxerDashboard = () => {
                 01 / Club Standards &bull; {currentNavLabel}
               </span>
             </div>
-            <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">
-              {currentNavLabel}
-            </h1>
+            <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">{currentNavLabel}</h1>
           </div>
           <span className="rounded-md bg-white/95 text-slate-700 text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 border border-slate-300">
             Attendance Marked by Coach Only
@@ -475,49 +560,66 @@ export const BoxerDashboard = () => {
                 <p className="mt-1 text-xs text-slate-600">₹500 Entry &bull; ₹1,000 / mo</p>
               </div>
 
-              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-slate-700 p-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Active Batch</p>
-                <p className="mt-2 text-sm font-black text-slate-900">{user.batch}</p>
-                <p className="mt-1 text-xs text-slate-600">Mon – Fri Training</p>
+              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#4F46E5] p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Weight Class</p>
+                <p className="mt-2 text-sm font-black text-indigo-900">{weightClassBadge}</p>
+                <p className="mt-1 text-xs text-slate-600">Current: {currentWeight ?? '—'} kg</p>
               </div>
 
               <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#C8102E] p-5">
                 <p className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Kit Readiness</p>
-                <p className="mt-2 text-3xl font-black text-slate-900 tabular-nums">
-                  {packedCount}/{gearItems.length}
-                </p>
+                <p className="mt-2 text-3xl font-black text-slate-900 tabular-nums">{packedCount}/{gearItems.length}</p>
                 <p className="mt-1 text-xs text-slate-600">Essentials checked</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-              <div className="xl:col-span-2 bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#C8102E] p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">
-                    Club Notice Board
-                  </h2>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#C8102E]">
-                    {DEFAULT_NOTICES.length} Notices
-                  </span>
-                </div>
-                <div className="space-y-3">
-                  {DEFAULT_NOTICES.map((notice) => (
-                    <div key={notice.id} className="rounded-md border border-slate-200 border-l-4 border-l-[#C8102E] bg-slate-50/90 p-4">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <p className="text-xs font-black uppercase tracking-wide text-slate-900">{notice.title}</p>
-                        <span className="text-[10px] font-bold text-[#C8102E]">{notice.date}</span>
+              <div className="xl:col-span-2 space-y-5">
+                <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#C8102E] p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">Club Notice Board</h2>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#C8102E]">
+                      {DEFAULT_NOTICES.length} Notices
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {DEFAULT_NOTICES.map((notice) => (
+                      <div key={notice.id} className="rounded-md border border-slate-200 border-l-4 border-l-[#C8102E] bg-slate-50/90 p-4">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <p className="text-xs font-black uppercase tracking-wide text-slate-900">{notice.title}</p>
+                          <span className="text-[10px] font-bold text-[#C8102E]">{notice.date}</span>
+                        </div>
+                        <p className="text-xs text-slate-700 leading-relaxed">{notice.body}</p>
                       </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">{notice.body}</p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                </div>
+
+                {/* Coach Feedback & Session Notes */}
+                <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#059669] p-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">
+                      Coach Feedback &amp; Notes
+                    </h2>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-sm">
+                      Coach Led
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {DEFAULT_COACH_NOTES.map((item) => (
+                      <div key={item.id} className="rounded-md border border-slate-200 bg-slate-50/90 p-3.5">
+                        <p className="text-[11px] font-black uppercase tracking-wide text-slate-900">{item.session}</p>
+                        <p className="text-xs text-slate-700 mt-1 leading-relaxed">{item.note}</p>
+                        <p className="text-[10px] font-bold text-emerald-800 mt-2">{item.by}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-slate-700 p-6 flex flex-col justify-between">
+              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-slate-700 p-6 flex flex-col justify-between h-fit">
                 <div>
-                  <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900 mb-3">
-                    Gym Gear Checklist
-                  </h2>
+                  <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900 mb-3">Gym Gear Checklist</h2>
                   <div className="space-y-2.5">
                     {gearItems.map((item) => (
                       <label key={item.id} className="flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer">
@@ -545,85 +647,101 @@ export const BoxerDashboard = () => {
           </div>
         )}
 
-        {/* STATS & GRAPHS */}
+        {/* STATS & GRAPHS + WEIGHT CHECK-IN */}
         {activeTab === 'stats' && (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#4F46E5] p-6">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">
-                    Weight Progression
-                  </h2>
-                  <p className="text-xs text-slate-500">64.5 kg &rarr; 61.5 kg (-3.0 kg)</p>
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#4F46E5] p-6">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900">Weight Progression</h2>
+                    <p className="text-xs text-slate-500">
+                      {firstWeight} kg &rarr; {latestWeight} kg ({weightDelta >= 0 ? `+${weightDelta}` : weightDelta} kg)
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-black text-[#4F46E5] bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-sm">
+                    {Number(weightDeltaPct) > 0 ? `+${weightDeltaPct}%` : `${weightDeltaPct}%`}
+                  </span>
                 </div>
-                <span className="text-[11px] font-black text-[#4F46E5] bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-sm">
-                  -4.7%
-                </span>
-              </div>
-              <svg viewBox="0 0 400 175" className="w-full h-48 overflow-visible">
-                <defs>
-                  <linearGradient id="lhWeightArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <line x1="35" y1="25" x2="35" y2="145" stroke="#CBD5E1" strokeWidth="1.5" />
-                <line x1="35" y1="145" x2="375" y2="145" stroke="#CBD5E1" strokeWidth="1.5" />
-                <polygon points={areaPoints} fill="url(#lhWeightArea)" />
-                <polyline fill="none" stroke="#4F46E5" strokeWidth="3" points={polylinePoints} />
-                {linePoints.map((pt) => (
-                  <g key={pt.label}>
-                    <circle cx={pt.x} cy={pt.y} r="4.5" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.5" />
-                    <text x={pt.x} y={pt.y - 10} textAnchor="middle" className="fill-slate-900 text-[9px] font-bold">
-                      {pt.value}
-                    </text>
-                    <text x={pt.x} y="162" textAnchor="middle" className="fill-slate-500 text-[9px] font-semibold">
-                      {pt.label}
-                    </text>
-                  </g>
-                ))}
-              </svg>
-            </div>
-
-            <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#059669] p-6">
-              <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900 mb-1">
-                Skill &amp; Conditioning Split
-              </h2>
-              <p className="text-xs text-slate-500 mb-4">Stamina, Power, Speed &amp; Defense</p>
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-                <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90 shrink-0">
-                  <circle cx="60" cy="60" r="42" fill="none" stroke="#E2E8F0" strokeWidth="16" />
-                  {skillSegments.map((seg) => (
-                    <circle
-                      key={seg.label}
-                      cx="60"
-                      cy="60"
-                      r="42"
-                      fill="none"
-                      stroke={seg.color}
-                      strokeWidth="16"
-                      strokeDasharray={`${seg.length} ${C}`}
-                      strokeDashoffset={seg.offset}
-                    />
+                <svg viewBox="0 0 400 175" className="w-full h-48 overflow-visible">
+                  <defs>
+                    <linearGradient id="lhWeightArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="35" y1="25" x2="35" y2="145" stroke="#CBD5E1" strokeWidth="1.5" />
+                  <line x1="35" y1="145" x2="375" y2="145" stroke="#CBD5E1" strokeWidth="1.5" />
+                  <polygon points={areaPoints} fill="url(#lhWeightArea)" />
+                  <polyline fill="none" stroke="#4F46E5" strokeWidth="3" points={polylinePoints} />
+                  {linePoints.map((pt) => (
+                    <g key={pt.label}>
+                      <circle cx={pt.x} cy={pt.y} r="4.5" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.5" />
+                      <text x={pt.x} y={pt.y - 10} textAnchor="middle" className="fill-slate-900 text-[9px] font-bold">{pt.value}</text>
+                      <text x={pt.x} y="162" textAnchor="middle" className="fill-slate-500 text-[9px] font-semibold">{pt.label}</text>
+                    </g>
                   ))}
                 </svg>
-                <div className="space-y-2 text-xs w-full">
-                  {SKILL_BREAKDOWN.map((s) => (
-                    <div key={s.label} className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                      <span className="inline-flex items-center gap-2 font-bold text-slate-800">
-                        <span className="w-3 h-3 rounded-xs" style={{ backgroundColor: s.color }} />
-                        {s.label}
-                      </span>
-                      <span className="font-black text-slate-900 tabular-nums">{s.value}%</span>
-                    </div>
-                  ))}
+
+                <form onSubmit={handleAddWeight} className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="20"
+                    max="200"
+                    value={weightInput}
+                    onChange={(e) => setWeightInput(e.target.value)}
+                    placeholder="Log weight (kg)"
+                    className="flex-1 min-w-[140px] rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:bg-white focus:border-[#4F46E5] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-md bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-black uppercase tracking-wider px-4 py-2 transition-colors"
+                  >
+                    Log Weight
+                  </button>
+                  {weightError && <p className="w-full text-[11px] font-semibold text-[#C8102E]">{weightError}</p>}
+                </form>
+              </div>
+
+              <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#059669] p-6">
+                <h2 className="text-sm font-black uppercase tracking-[0.14em] text-slate-900 mb-1">Skill &amp; Conditioning Split</h2>
+                <p className="text-xs text-slate-500 mb-4">Stamina, Power, Speed &amp; Defense</p>
+                <div className="flex flex-col sm:flex-row items-center gap-6">
+                  <svg viewBox="0 0 120 120" className="w-36 h-36 -rotate-90 shrink-0">
+                    <circle cx="60" cy="60" r="42" fill="none" stroke="#E2E8F0" strokeWidth="16" />
+                    {skillSegments.map((seg) => (
+                      <circle
+                        key={seg.label}
+                        cx="60"
+                        cy="60"
+                        r="42"
+                        fill="none"
+                        stroke={seg.color}
+                        strokeWidth="16"
+                        strokeDasharray={`${seg.length} ${C}`}
+                        strokeDashoffset={seg.offset}
+                      />
+                    ))}
+                  </svg>
+                  <div className="space-y-2 text-xs w-full">
+                    {SKILL_BREAKDOWN.map((s) => (
+                      <div key={s.label} className="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                        <span className="inline-flex items-center gap-2 font-bold text-slate-800">
+                          <span className="w-3 h-3 rounded-xs" style={{ backgroundColor: s.color }} />
+                          {s.label}
+                        </span>
+                        <span className="font-black text-slate-900 tabular-nums">{s.value}%</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* ATTENDANCE CALENDAR & FEES */}
+        {/* ATTENDANCE CALENDAR, FEES & RENEWAL HISTORY */}
         {activeTab === 'attendance' && (
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
             <div className="xl:col-span-2 bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-[#C8102E] p-6">
@@ -640,9 +758,7 @@ export const BoxerDashboard = () => {
               </div>
 
               <div className="grid grid-cols-7 gap-2 text-center text-[10px] font-black uppercase tracking-wider text-slate-500 mb-2">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-                  <div key={d}>{d}</div>
-                ))}
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d}>{d}</div>)}
               </div>
 
               <div className="grid grid-cols-7 gap-2">
@@ -651,9 +767,7 @@ export const BoxerDashboard = () => {
                   const mm = String(month + 1).padStart(2, '0');
                   const dd = String(day).padStart(2, '0');
                   const iso = `${year}-${mm}-${dd}`;
-                  const status = PUBLIC_HOLIDAYS_MMDD.has(`${mm}-${dd}`)
-                    ? 'public_holiday'
-                    : attendanceMap[iso] || null;
+                  const status = PUBLIC_HOLIDAYS_MMDD.has(`${mm}-${dd}`) ? 'public_holiday' : attendanceMap[iso] || null;
                   const isToday = iso === todayIso;
 
                   let cellClass = 'bg-slate-50 text-slate-600 border border-slate-200';
@@ -676,30 +790,69 @@ export const BoxerDashboard = () => {
               </div>
             </div>
 
-            <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-slate-700 p-6 h-fit">
-              <h2 className="text-base font-black uppercase tracking-tight text-slate-900">Fee Status</h2>
-              <div className={`mt-4 rounded-md border p-4 ${
-                user.feeVerified ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'
-              }`}>
-                <p className={`text-xs font-black uppercase tracking-wider ${
-                  user.feeVerified ? 'text-emerald-900' : 'text-[#C8102E]'
+            <div className="bg-white/95 rounded-md border border-slate-200 border-t-2 border-t-slate-700 p-6 h-fit space-y-5">
+              <div>
+                <h2 className="text-base font-black uppercase tracking-tight text-slate-900">Fee Status</h2>
+                <div className={`mt-3 rounded-md border p-4 ${
+                  user.feeVerified ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'
                 }`}>
-                  {user.feeVerified ? 'Verified Paid' : 'Fees Pending Coach Verification'}
-                </p>
-                <p className="text-xs mt-1 text-slate-700">
-                  Show your receipt to Coach Pravin Gohil to update this badge.
-                </p>
+                  <p className={`text-xs font-black uppercase tracking-wider ${
+                    user.feeVerified ? 'text-emerald-900' : 'text-[#C8102E]'
+                  }`}>
+                    {user.feeVerified ? 'Verified Paid' : 'Fees Pending Coach Verification'}
+                  </p>
+                  <p className="text-xs mt-1 text-slate-700">Show your receipt to Coach Pravin Gohil to update this badge.</p>
+                </div>
+                <dl className="mt-3 space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-slate-500">One-time Entry</dt>
+                    <dd className="font-black text-slate-900">₹500</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-slate-500">Monthly Fee</dt>
+                    <dd className="font-black text-slate-900">₹1,000</dd>
+                  </div>
+                </dl>
               </div>
-              <dl className="mt-4 space-y-2.5 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">One-time Entry</dt>
-                  <dd className="font-black text-slate-900">₹500</dd>
+
+              <div className="pt-4 border-t border-slate-200 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-[0.12em] text-slate-900">Fee Receipt History</h3>
+                <div className="space-y-2">
+                  {feeHistory.map((row) => (
+                    <div key={row.id} className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-900 truncate">{row.period} &bull; {row.amount}</p>
+                        <p className="text-[10px] text-slate-500 truncate">Ref: {row.receipt}</p>
+                      </div>
+                      <span className="text-[10px] font-black uppercase text-slate-700 shrink-0">{row.status}</span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-slate-500">Monthly Fee</dt>
-                  <dd className="font-black text-slate-900">₹1,000</dd>
-                </div>
-              </dl>
+                <form onSubmit={handleAddReceipt} className="space-y-2">
+                  <input
+                    type="text"
+                    value={receiptPeriod}
+                    onChange={(e) => setReceiptPeriod(e.target.value)}
+                    placeholder="Month (e.g. Jan 2027)"
+                    className="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={receiptRef}
+                      onChange={(e) => setReceiptRef(e.target.value)}
+                      placeholder="Receipt # / UPI ref"
+                      className="flex-1 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-md bg-[#C8102E] hover:bg-[#9E0B22] text-white text-[11px] font-black uppercase px-3 py-1.5"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
         )}

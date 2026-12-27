@@ -1,30 +1,127 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-function playTone(freq = 880, duration = 0.45, type = 'triangle', volume = 0.22) {
+const SOUND_FILES = {
+  start: '/sounds/bell-start.wav',
+  stop: '/sounds/bell-stop.wav',
+};
+
+const MAX_CLIP_SEC = 3;
+
+let sharedAudioCtx = null;
+const decodedBufferCache = new Map();
+
+function getAudioCtx() {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+async function loadSoundBuffer(key) {
+  const url = SOUND_FILES[key];
+  if (!url) return null;
+  if (decodedBufferCache.has(key)) return decodedBufferCache.get(key);
+
+  const ctx = getAudioCtx();
+  if (!ctx) return null;
+
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const arr = await res.arrayBuffer();
+    const buffer = await ctx.decodeAudioData(arr);
+    decodedBufferCache.set(key, buffer);
+    return buffer;
   } catch {
-    // Ignore audio errors on restricted devices
+    return null;
   }
 }
 
-function ringBell(count = 1, soundEnabled = true) {
-  if (!soundEnabled) return;
-  for (let i = 0; i < count; i += 1) {
-    setTimeout(() => playTone(940, 0.52, 'triangle', 0.25), i * 240);
+function fallbackSynthBell(count = 1) {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+
+    for (let i = 0; i < count; i += 1) {
+      const t = ctx.currentTime + i * 0.28;
+      [523.25, 1094, 1648, 2380].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.18 / (idx + 1), t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 1.2);
+      });
+    }
+  } catch {
+    // Ignore restricted audio devices
   }
+}
+
+async function playCue(key, soundEnabled) {
+  if (!soundEnabled) return;
+
+  if (key === 'warning') {
+    fallbackSynthBell(2);
+    return;
+  }
+
+  const ctx = getAudioCtx();
+  const buffer = await loadSoundBuffer(key);
+
+  if (ctx && buffer) {
+    const clipDuration = Math.min(MAX_CLIP_SEC, buffer.duration);
+    const fadeStart = Math.max(0, clipDuration - 0.12);
+    const now = ctx.currentTime;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(1, now);
+    if (clipDuration > 0.12) {
+      gain.gain.setValueAtTime(1, now + fadeStart);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + clipDuration);
+    }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now, 0, clipDuration);
+    return;
+  }
+
+  const url = SOUND_FILES[key];
+  if (url) {
+    try {
+      const audio = new Audio(url);
+      const stopTimeout = window.setTimeout(() => {
+        audio.pause();
+        audio.currentTime = 0;
+      }, MAX_CLIP_SEC * 1000);
+      audio.addEventListener(
+        'ended',
+        () => window.clearTimeout(stopTimeout),
+        { once: true }
+      );
+      await audio.play();
+      return;
+    } catch {
+      // Fall through to synth fallback only if file is missing or blocked
+    }
+  }
+
+  if (key === 'stop') fallbackSynthBell(3);
+  else fallbackSynthBell(1);
 }
 
 function formatClock(totalSeconds) {
@@ -49,6 +146,13 @@ export const TimerPage = ({ embedded = false }) => {
   const intervalRef = useRef(null);
 
   useEffect(() => {
+    if (soundEnabled) {
+      loadSoundBuffer('start');
+      loadSoundBuffer('stop');
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
     if (!running) {
       clearInterval(intervalRef.current);
       return;
@@ -56,8 +160,8 @@ export const TimerPage = ({ embedded = false }) => {
 
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
-        if (prev === 11 && soundEnabled) {
-          playTone(660, 0.14, 'sine', 0.16);
+        if (phase === 'work' && prev === 15) {
+          playCue('warning', soundEnabled);
         }
 
         if (prev > 1) return prev - 1;
@@ -66,18 +170,18 @@ export const TimerPage = ({ embedded = false }) => {
           if (currentRound >= totalRounds) {
             setRunning(false);
             setPhase('done');
-            ringBell(3, soundEnabled);
+            playCue('stop', soundEnabled);
             return 0;
           }
           setPhase('rest');
-          ringBell(1, soundEnabled);
+          playCue('stop', soundEnabled);
           return restSec;
         }
 
         if (phase === 'rest') {
           setCurrentRound((r) => r + 1);
           setPhase('work');
-          ringBell(3, soundEnabled);
+          playCue('start', soundEnabled);
           return workSec;
         }
 
@@ -96,16 +200,17 @@ export const TimerPage = ({ embedded = false }) => {
   };
 
   const toggleStart = () => {
+    getAudioCtx();
     if (phase === 'done') {
       setCurrentRound(1);
       setPhase('work');
       setSecondsLeft(workSec);
-      ringBell(3, soundEnabled);
+      playCue('start', soundEnabled);
       setRunning(true);
       return;
     }
     if (!running && secondsLeft === workSec && phase === 'work') {
-      ringBell(3, soundEnabled);
+      playCue('start', soundEnabled);
     }
     setRunning((r) => !r);
   };
