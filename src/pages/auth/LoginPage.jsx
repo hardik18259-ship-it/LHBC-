@@ -26,9 +26,6 @@ const EyeCrossedIcon = ({ className = 'w-4 h-4' }) => (
   </svg>
 );
 
-const USERS_KEY = 'lh_users';
-const SESSION_KEY = 'lh_current_user';
-
 const ROLE_DASHBOARD = {
   boxer: '/boxer/dashboard',
   coach: '/coach/dashboard',
@@ -64,47 +61,20 @@ export const LoginPage = () => {
 
     setLoading(true);
     try {
-      let loggedInUser = null;
-
-      if (typeof auth?.login === 'function') {
-        loggedInUser = await auth.login(normalizedEmail, password);
+      if (typeof auth?.login !== 'function') {
+        throw new Error('Authentication service is unavailable. Please reload the page.');
       }
 
-      if (!loggedInUser) {
-        const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-        const matched = users.find(
-          (u) => u.email === normalizedEmail && u.password === password
-        );
-        if (!matched) {
-          setError('Invalid email or password. Please register first or try again.');
-          setLoading(false);
-          return;
-        }
-        loggedInUser = {
-          id: matched.id,
-          name: matched.name,
-          email: matched.email,
-          phone: matched.phone,
-          age: matched.age,
-          gender: matched.gender,
-          batch: matched.batch,
-          role: matched.role || 'boxer',
-        };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(loggedInUser));
-        if (typeof auth?.setUser === 'function') {
-          auth.setUser(loggedInUser);
-        }
-      }
-
-      const role = loggedInUser?.role || auth?.user?.role || 'boxer';
+      const loggedInUser = await auth.login(normalizedEmail, password);
+      const role = loggedInUser?.role || 'boxer';
       const destination = ROLE_DASHBOARD[role] || '/boxer/dashboard';
 
       setSuccess(`Welcome back, ${loggedInUser?.name || 'Member'}! Redirecting...`);
       setTimeout(() => {
         navigate(destination, { replace: true });
-      }, 600);
+      }, 450);
     } catch (err) {
-      setError(err?.message || 'Unable to sign in right now. Please try again.');
+      setError(err?.message || 'Invalid email or password. Please try again.');
     } finally {
       setLoading(false);
     }

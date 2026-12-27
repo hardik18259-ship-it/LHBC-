@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 
 import { ProtectedRoute } from './routes/ProtectedRoute';
@@ -12,6 +12,31 @@ import { SignupPage } from './pages/auth/SignupPage';
 import { BoxerDashboard } from './pages/boxer/BoxerDashboard';
 import { CoachDashboard } from './pages/coach/CoachDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+
+const ALLOWED_COACH_EMAIL = 'pravin@gmail.com';
+const SESSION_KEY = 'lionheart_auth_user';
+
+function CoachAccountGuard({ children }) {
+  const auth = useAuth() || {};
+  let sessionEmail = '';
+
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      sessionEmail = String(JSON.parse(raw)?.email || '').trim().toLowerCase();
+    }
+  } catch {
+    sessionEmail = '';
+  }
+
+  const activeEmail = String(auth.user?.email || sessionEmail).trim().toLowerCase();
+
+  if (activeEmail !== ALLOWED_COACH_EMAIL) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -87,13 +112,15 @@ export default function App() {
                 }
               />
 
-              {/* Coach Protected Route */}
+              {/* Coach Protected Route (restricted to pravin@gmail.com) */}
               <Route
                 path="/coach/dashboard"
                 element={
                   <ProtectedRoute>
                     <RoleGuard allowedRoles={['coach']}>
-                      <CoachDashboard />
+                      <CoachAccountGuard>
+                        <CoachDashboard />
+                      </CoachAccountGuard>
                     </RoleGuard>
                   </ProtectedRoute>
                 }

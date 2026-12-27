@@ -123,28 +123,28 @@ export const LandingPage = () => {
   ];
 
   const menDivisions = [
-    { name: 'Flyweight', weight: '50 kg' },
-    { name: 'Bantamweight', weight: '55 kg' },
-    { name: 'Lightweight', weight: '60 kg' },
-    { name: 'Welterweight', weight: '65 kg' },
-    { name: 'Light middleweight', weight: '70 kg' },
-    { name: 'Middleweight', weight: '75 kg' },
-    { name: 'Light heavyweight', weight: '80 kg' },
-    { name: 'Cruiserweight', weight: '85 kg' },
-    { name: 'Heavyweight', weight: '90 kg' },
+    { name: 'Flyweight', weight: '48 - 50 kg' },
+    { name: 'Bantamweight', weight: '50 - 55 kg' },
+    { name: 'Lightweight', weight: '55 - 60 kg' },
+    { name: 'Welterweight', weight: '60 - 65 kg' },
+    { name: 'Light middleweight', weight: '65 - 70 kg' },
+    { name: 'Middleweight', weight: '70 - 75 kg' },
+    { name: 'Light heavyweight', weight: '75 - 80 kg' },
+    { name: 'Cruiserweight', weight: '80 - 85 kg' },
+    { name: 'Heavyweight', weight: '85 - 90 kg' },
     { name: 'Super heavyweight', weight: '90+ kg' },
   ];
 
   const womenDivisions = [
-    { name: 'Light flyweight', weight: '48 kg' },
-    { name: 'Flyweight', weight: '51 kg' },
-    { name: 'Bantamweight', weight: '54 kg' },
-    { name: 'Featherweight', weight: '57 kg' },
-    { name: 'Lightweight', weight: '60 kg' },
-    { name: 'Welterweight', weight: '65 kg' },
-    { name: 'Light middleweight', weight: '70 kg' },
-    { name: 'Middleweight', weight: '75 kg' },
-    { name: 'Light heavyweight', weight: '80 kg' },
+    { name: 'Light flyweight', weight: '45 - 48 kg' },
+    { name: 'Flyweight', weight: '48 - 51 kg' },
+    { name: 'Bantamweight', weight: '51 - 54 kg' },
+    { name: 'Featherweight', weight: '54 - 57 kg' },
+    { name: 'Lightweight', weight: '57 - 60 kg' },
+    { name: 'Welterweight', weight: '60 - 65 kg' },
+    { name: 'Light middleweight', weight: '65 - 70 kg' },
+    { name: 'Middleweight', weight: '70 - 75 kg' },
+    { name: 'Light heavyweight', weight: '75 - 80 kg' },
     { name: 'Heavyweight', weight: '80+ kg' },
   ];
 
@@ -797,7 +797,7 @@ export const LandingPage = () => {
                   href="tel:+918898081150"
                   className="mt-1.5 block text-lg font-black tracking-tight text-[#0B1528] group-hover:text-[#C8102E] transition-colors"
                 >
-                  +91 88980 81150
+                  Connect us on Whatsapp
                 </a>
                 <a
                   href="https://wa.me/918898081150"
@@ -830,7 +830,7 @@ export const LandingPage = () => {
 
               <div className="p-5 border-r border-b border-slate-200 sm:col-span-2 transition-all duration-200 hover:bg-slate-50">
                 <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block">
-                  Gym Location
+                  Club Location
                 </span>
                 <p className="mt-1.5 text-base font-black uppercase tracking-tight text-[#0B1528]">
                   Lion Heart Boxing Club
