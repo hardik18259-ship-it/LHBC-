@@ -60,10 +60,10 @@ const MAPS_URL =
 
 // Tactile 3D-lip & split-badge buttons
 const BTN_TACTILE_RED =
-  'group relative inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-b from-[#E0193B] to-[#C8102E] text-white text-[13px] font-black tracking-[0.08em] uppercase px-7 py-3.5 border border-[#8E081F] shadow-[0_5px_0_#7F071B,0_12px_24px_rgba(200,16,46,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_7px_0_#7F071B,0_16px_28px_rgba(200,16,46,0.38)] active:translate-y-[4px] active:shadow-[0_1px_0_#7F071B]';
+  'group relative inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-b from-[#E0193B] to-[#C8102E] text-white text-[13px] font-black tracking-[0.08em] uppercase px-6 sm:px-7 py-3.5 border border-[#8E081F] shadow-[0_5px_0_#7F071B,0_12px_24px_rgba(200,16,46,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_7px_0_#7F071B,0_16px_28px_rgba(200,16,46,0.38)] active:translate-y-[4px] active:shadow-[0_1px_0_#7F071B]';
 
 const BTN_TACTILE_DARK =
-  'group relative inline-flex items-center justify-center gap-3 rounded-xl bg-white text-[#0B1528] text-[13px] font-black tracking-[0.08em] uppercase px-7 py-3.5 border border-slate-300 shadow-[0_5px_0_#CBD5E1,0_10px_20px_rgba(11,21,40,0.08)] transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-[0_7px_0_#94A3B8,0_14px_24px_rgba(11,21,40,0.12)] active:translate-y-[4px] active:shadow-[0_1px_0_#CBD5E1]';
+  'group relative inline-flex items-center justify-center gap-3 rounded-xl bg-white text-[#0B1528] text-[13px] font-black tracking-[0.08em] uppercase px-6 sm:px-7 py-3.5 border border-slate-300 shadow-[0_5px_0_#CBD5E1,0_10px_20px_rgba(11,21,40,0.08)] transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-[0_7px_0_#94A3B8,0_14px_24px_rgba(11,21,40,0.12)] active:translate-y-[4px] active:shadow-[0_1px_0_#CBD5E1]';
 
 const BTN_NAV_SPLIT =
   'group inline-flex items-center rounded-full bg-gradient-to-b from-[#E0193B] to-[#C8102E] p-1 pl-5 text-white text-[11px] font-black tracking-[0.12em] uppercase border border-[#8E081F] shadow-[0_3px_0_#7F071B,0_8px_18px_rgba(200,16,46,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_5px_0_#7F071B,0_12px_22px_rgba(200,16,46,0.35)] active:translate-y-[2px] active:shadow-none';
@@ -238,13 +238,13 @@ export const LandingPage = () => {
     <div className="min-h-screen bg-white text-[#0B1528] font-sans antialiased selection:bg-[#C8102E] selection:text-white overflow-x-hidden">
       {/* Top Utility Bar */}
       <div className="bg-[#0B1528] text-white border-b border-[#C8102E]/40">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 h-9 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em]">
-          <div className="flex items-center gap-2.5">
-            <span className="relative flex h-2 w-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-9 flex items-center justify-center sm:justify-between text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em]">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F59E0B]" />
             </span>
-            <span>30+ Yrs in Boxing &bull; 20+ Yrs Coaching</span>
+            <span className="truncate">30+ Yrs in Boxing &bull; 20+ Yrs Coaching</span>
           </div>
           <div className="hidden sm:flex items-center gap-6 text-slate-200">
             <span>Head Coach: <strong className="text-[#F59E0B]">Pravin Gohil</strong></span>
@@ -256,18 +256,18 @@ export const LandingPage = () => {
 
       {/* Primary Navigation */}
       <header className="bg-white/95 backdrop-blur-md text-[#0B1528] sticky top-0 z-50 border-b border-slate-200 shadow-[0_1px_12px_rgba(11,21,40,0.04)]">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 h-24 flex items-center justify-between py-2">
-          <Link to="/" className="flex items-center gap-4 group">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-20 sm:h-24 flex items-center justify-between py-2">
+          <Link to="/" className="flex items-center gap-3 sm:gap-4 group">
             <img
               src={lionHeartLogo}
               alt="Lion Heart Boxing Club"
-              className="w-20 h-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:rotate-1"
+              className="w-14 h-14 sm:w-20 sm:h-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:rotate-1"
             />
             <div className="leading-none">
-              <span className="block text-xl font-black uppercase tracking-[0.06em] text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
+              <span className="block text-lg sm:text-xl font-black uppercase tracking-[0.06em] text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
                 Lion Heart
               </span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.26em] text-[#D97706] mt-1">
+              <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.24em] text-[#D97706] mt-1">
                 Boxing Club
               </span>
             </div>
@@ -285,17 +285,17 @@ export const LandingPage = () => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <Link to="/login" className={`${BTN_NAV_SPLIT} hidden sm:inline-flex`}>
               <span>Member Portal</span>
-              <span className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#C8102E] text-xs font-black transition-all duration-200 group-hover:bg-[#F59E0B] group-hover:text-[#0B1528] group-hover:translate-x-0.5">
+              <span className="ml-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#C8102E] text-xs font-black transition-transform duration-200 group-hover:translate-x-0.5">
                 &rarr;
               </span>
             </Link>
 
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white text-[#0B1528] border border-slate-300 shadow-[0_3px_0_#CBD5E1] transition-all duration-150 active:translate-y-[3px] active:shadow-none"
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white text-[#0B1528] border border-slate-300 shadow-[0_3px_0_#CBD5E1] transition-all duration-150 active:translate-y-[3px] active:shadow-none"
               aria-label="Toggle Menu"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -310,18 +310,18 @@ export const LandingPage = () => {
         </div>
 
         {menuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-200 px-6 py-5 space-y-3 animate-hero">
+          <div className="md:hidden bg-white border-t border-slate-200 px-5 py-5 space-y-3 animate-hero">
             {navItems.map((label) => (
               <a
                 key={label}
                 href={`#${label.toLowerCase()}`}
                 onClick={() => setMenuOpen(false)}
-                className="block text-xs font-bold uppercase tracking-[0.14em] text-slate-700 hover:text-[#C8102E] transition-colors"
+                className="block py-1 text-xs font-bold uppercase tracking-[0.14em] text-slate-700 hover:text-[#C8102E] transition-colors"
               >
                 {label}
               </a>
             ))}
-            <Link to="/login" className={`${BTN_TACTILE_RED} w-full mt-3`}>
+            <Link to="/login" onClick={() => setMenuOpen(false)} className={`${BTN_TACTILE_RED} w-full mt-3`}>
               <span>Member Portal</span>
               <span>&rarr;</span>
             </Link>
@@ -336,19 +336,19 @@ export const LandingPage = () => {
           style={{ backgroundImage: `url(${heroBoxingImg})` }}
         />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/45 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-white/70 via-transparent to-white/25 md:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/60 to-white/10 md:from-white/85 md:via-white/45 md:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-white/30 md:hidden" />
 
-        <div className="relative max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-4 mb-6 animate-hero">
-              <span className="w-12 h-[3px] bg-gradient-to-r from-[#C8102E] to-[#F59E0B]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#0B1528]">
+            <div className="flex items-center gap-3 sm:gap-4 mb-5 sm:mb-6 animate-hero">
+              <span className="w-10 sm:w-12 h-[3px] bg-gradient-to-r from-[#C8102E] to-[#F59E0B]" />
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1528]">
                 Boxing &bull; Fitness &bull; Nutrition
               </span>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black uppercase tracking-[-0.02em] leading-[1.02] text-[#0B1528] animate-hero delay-100">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-[-0.02em] leading-[1.04] text-[#0B1528] animate-hero delay-100">
               Built for the{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#C8102E] via-[#E11D48] to-[#D97706]">
                 Ring.
@@ -357,18 +357,18 @@ export const LandingPage = () => {
               Trained for Life.
             </h1>
 
-            <p className="mt-6 text-base sm:text-lg text-slate-800 leading-relaxed max-w-2xl font-medium animate-hero delay-200">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-lg text-slate-800 leading-relaxed max-w-2xl font-medium animate-hero delay-200">
               Backed by <strong className="text-[#0B1528]">30+ years in boxing</strong> and <strong className="text-[#0B1528]">20+ years of coaching</strong> under Head Coach Pravin Gohil—Lion Heart Boxing Club offers full-body fitness, weight-loss &amp; weight-gain diet guidance, and safe training for girls and boys aged 5+.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4 animate-hero delay-300">
-              <Link to="/login" className={BTN_TACTILE_RED}>
+            <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4 animate-hero delay-300">
+              <Link to="/login" className={`${BTN_TACTILE_RED} w-full sm:w-auto`}>
                 <span>Access Portal</span>
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/20 text-xs transition-transform duration-200 group-hover:translate-x-1">
                   &rarr;
                 </span>
               </Link>
-              <a href="#programs" className={BTN_TACTILE_DARK}>
+              <a href="#programs" className={`${BTN_TACTILE_DARK} w-full sm:w-auto`}>
                 <span>Explore Programs</span>
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-[#0B1528] text-xs transition-transform duration-200 group-hover:translate-y-0.5">
                   &darr;
@@ -380,16 +380,18 @@ export const LandingPage = () => {
 
         {/* Key Metrics Strip */}
         <div className="relative border-t border-slate-200 bg-white/95 backdrop-blur-sm animate-hero delay-400">
-          <div className="max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-            {clubStats.map((stat) => (
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+            {clubStats.map((stat, idx) => (
               <div
                 key={stat.label}
-                className="py-5 lg:px-6 first:lg:pl-0 group transition-colors hover:bg-slate-50/70"
+                className={`py-4 sm:py-5 px-2 sm:px-4 lg:px-6 first:lg:pl-0 group transition-colors hover:bg-slate-50/70 ${
+                  idx === clubStats.length - 1 ? 'col-span-2 md:col-span-1 text-center sm:text-left' : ''
+                }`}
               >
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
                   {stat.label}
                 </p>
-                <p className={`mt-1 text-xl sm:text-2xl font-black tracking-tight transition-transform duration-200 group-hover:translate-x-1 ${stat.accent}`}>
+                <p className={`mt-1 text-lg sm:text-2xl font-black tracking-tight transition-transform duration-200 group-hover:translate-x-1 ${stat.accent}`}>
                   {stat.value}
                 </p>
               </div>
@@ -400,7 +402,7 @@ export const LandingPage = () => {
 
       {/* Sports Marquee Ticker */}
       <div className="bg-gradient-to-r from-[#C8102E] via-[#B91C1C] to-[#0B1528] text-white overflow-hidden py-2.5 border-b border-slate-200">
-        <div className="animate-marquee flex items-center gap-10 text-[11px] font-black uppercase tracking-[0.22em]">
+        <div className="animate-marquee flex items-center gap-10 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em]">
           {[...tickerItems, ...tickerItems].map((item, idx) => (
             <span key={idx} className="flex items-center gap-10 whitespace-nowrap">
               <span>{item}</span>
@@ -411,26 +413,26 @@ export const LandingPage = () => {
       </div>
 
       {/* About / Standards Section */}
-      <RevealSection id="about" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <RevealSection id="about" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
                 01 / Club Standards
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-tight text-[#0B1528]">
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight text-[#0B1528]">
                 Safe Training, Inclusive Coaching &amp; Quality Gear.
               </h2>
               <div className="w-20 h-[4px] bg-gradient-to-r from-[#C8102E] to-[#F59E0B] mt-4" />
 
-              <div className="mt-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="mt-6 sm:mt-7 grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {equipment.map((item, idx) => (
                   <div
                     key={item.name}
                     className="group transition-transform duration-300 hover:-translate-y-1"
                     style={{ transitionDelay: `${idx * 40}ms` }}
                   >
-                    <div className={`h-24 sm:h-28 ${item.bg} overflow-hidden`}>
+                    <div className={`h-24 sm:h-28 ${item.bg} overflow-hidden rounded-sm`}>
                       <img
                         src={item.image}
                         alt={item.alt}
@@ -445,12 +447,12 @@ export const LandingPage = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div className="group border-t-4 border-[#0B1528] hover:border-[#C8102E] bg-white transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_10px_28px_rgba(11,21,40,0.08)] p-5">
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
                   Girls &amp; Boys Trained Together
                 </h3>
-                <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">
+                <p className="mt-2 text-[14px] sm:text-[15px] text-slate-600 leading-relaxed">
                   An inclusive, respectful training floor where girls and boys train side by side under Head Coach Pravin Gohil (30+ years in boxing, 20+ years teaching).
                 </p>
               </div>
@@ -459,7 +461,7 @@ export const LandingPage = () => {
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-[#0B1528] group-hover:text-[#D97706] transition-colors">
                   Starting From Age 5
                 </h3>
-                <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">
+                <p className="mt-2 text-[14px] sm:text-[15px] text-slate-600 leading-relaxed">
                   Open to beginners and young athletes starting from 5 years of age, building discipline, coordination, fitness, and proper boxing fundamentals.
                 </p>
               </div>
@@ -468,7 +470,7 @@ export const LandingPage = () => {
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
                   High-Quality Equipment
                 </h3>
-                <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">
+                <p className="mt-2 text-[14px] sm:text-[15px] text-slate-600 leading-relaxed">
                   Train with well-maintained, professional-grade heavy bags, focus mitts, gloves, and protective gear designed for safe daily practice.
                 </p>
               </div>
@@ -477,7 +479,7 @@ export const LandingPage = () => {
                 <h3 className="text-base font-black uppercase tracking-[0.08em] text-[#0B1528] group-hover:text-[#D97706] transition-colors">
                   Safe &amp; Supervised Environment
                 </h3>
-                <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">
+                <p className="mt-2 text-[14px] sm:text-[15px] text-slate-600 leading-relaxed">
                   Strict safety protocols, proper warm-ups, and full coach supervision ensure a secure atmosphere for every athlete on the floor.
                 </p>
               </div>
@@ -487,14 +489,14 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Programs & Parent Trust Section */}
-      <RevealSection id="programs" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <RevealSection id="programs" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 sm:mb-8">
             <div className="max-w-2xl">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
                 02 / Beyond the Ring
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
                 Fitness, Diet &amp; Why Parents Trust Us.
               </h2>
               <div className="w-20 h-[4px] bg-gradient-to-r from-[#C8102E] to-[#F59E0B] mt-3" />
@@ -504,20 +506,20 @@ export const LandingPage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {programs.map((item, idx) => (
               <div
                 key={item.title}
                 style={{ transitionDelay: `${idx * 50}ms` }}
-                className={`group bg-white border border-slate-200 border-t-4 ${item.accent} p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(11,21,40,0.08)]`}
+                className={`group bg-white border border-slate-200 border-t-4 ${item.accent} p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(11,21,40,0.08)]`}
               >
                 <span className={`inline-block text-[10px] font-black uppercase tracking-[0.16em] px-2.5 py-1 transition-transform duration-300 group-hover:scale-105 ${item.badgeStyle}`}>
                   {item.badge}
                 </span>
-                <h3 className="mt-3 text-lg font-black uppercase tracking-tight text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
+                <h3 className="mt-3 text-base sm:text-lg font-black uppercase tracking-tight text-[#0B1528] group-hover:text-[#C8102E] transition-colors">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-[15px] text-slate-600 leading-relaxed">
+                <p className="mt-2 text-[14px] sm:text-[15px] text-slate-600 leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -527,14 +529,14 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Training Schedule */}
-      <RevealSection id="schedule" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+      <RevealSection id="schedule" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
                 03 / Weekly Sessions
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
                 Training Schedule
               </h2>
             </div>
@@ -544,29 +546,29 @@ export const LandingPage = () => {
           </div>
 
           <div className="bg-white border border-slate-200 overflow-x-auto shadow-[0_4px_20px_rgba(11,21,40,0.04)]">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[420px]">
               <thead>
                 <tr className="bg-[#0B1528] text-white text-[11px] font-bold uppercase tracking-[0.16em]">
-                  <th className="py-3.5 px-6">Batch</th>
-                  <th className="py-3.5 px-6">Days</th>
-                  <th className="py-3.5 px-6">Time</th>
-                  <th className="py-3.5 px-6 text-right">Status</th>
+                  <th className="py-3.5 px-4 sm:px-6">Batch</th>
+                  <th className="py-3.5 px-4 sm:px-6">Days</th>
+                  <th className="py-3.5 px-4 sm:px-6">Time</th>
+                  <th className="py-3.5 px-4 sm:px-6 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-slate-200 text-xs sm:text-sm">
                 {schedule.map((item) => (
                   <tr
                     key={item.batch}
                     className="group transition-colors duration-200 hover:bg-amber-50/40"
                   >
-                    <td className="py-4 px-6 font-black uppercase tracking-wide text-[#0B1528] transition-transform duration-200 group-hover:translate-x-1.5">
+                    <td className="py-4 px-4 sm:px-6 font-black uppercase tracking-wide text-[#0B1528] whitespace-nowrap transition-transform duration-200 group-hover:translate-x-1.5">
                       {item.batch}
                     </td>
-                    <td className="py-4 px-6 text-slate-600">{item.days}</td>
-                    <td className="py-4 px-6 font-extrabold text-[#C8102E] whitespace-nowrap">
+                    <td className="py-4 px-4 sm:px-6 text-slate-600 whitespace-nowrap">{item.days}</td>
+                    <td className="py-4 px-4 sm:px-6 font-extrabold text-[#C8102E] whitespace-nowrap">
                       {item.time}
                     </td>
-                    <td className="py-4 px-6 text-right">
+                    <td className="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         {item.tag}
@@ -578,8 +580,8 @@ export const LandingPage = () => {
             </table>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 bg-slate-50 border border-slate-200 px-5 py-3 text-xs text-slate-700">
-            <span className="font-black uppercase tracking-[0.14em] text-[#0B1528]">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 bg-slate-50 border border-slate-200 px-4 sm:px-5 py-3 text-xs text-slate-700">
+            <span className="font-black uppercase tracking-[0.14em] text-[#0B1528] w-full sm:w-auto">
               First Day Essentials:
             </span>
             <span>&#10003; Sportswear &amp; Socks</span>
@@ -591,13 +593,13 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Weight Divisions Grid */}
-      <RevealSection id="divisions" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
+      <RevealSection id="divisions" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
           <div className="mb-6">
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
               04 / Amateur Classification
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
+            <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#0B1528]">
               Weight Divisions
             </h2>
           </div>
@@ -612,10 +614,10 @@ export const LandingPage = () => {
                 {menDivisions.map((div) => (
                   <div
                     key={`men-${div.name}`}
-                    className="group relative p-4 bg-white border-r border-b border-slate-200 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(11,21,40,0.07)]"
+                    className="group relative p-3.5 sm:p-4 bg-white border-r border-b border-slate-200 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(11,21,40,0.07)]"
                   >
                     <span className="absolute top-0 left-0 h-[3px] w-0 bg-gradient-to-r from-[#C8102E] to-[#F59E0B] transition-all duration-300 group-hover:w-full" />
-                    <p className="text-sm font-black uppercase tracking-tight text-[#0B1528] transition-colors group-hover:text-[#C8102E]">
+                    <p className="text-xs sm:text-sm font-black uppercase tracking-tight text-[#0B1528] transition-colors group-hover:text-[#C8102E]">
                       {div.name}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600 font-bold">
@@ -635,10 +637,10 @@ export const LandingPage = () => {
                 {womenDivisions.map((div) => (
                   <div
                     key={`women-${div.name}`}
-                    className="group relative p-4 bg-white border-r border-b border-slate-200 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(11,21,40,0.07)]"
+                    className="group relative p-3.5 sm:p-4 bg-white border-r border-b border-slate-200 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(11,21,40,0.07)]"
                   >
                     <span className="absolute top-0 left-0 h-[3px] w-0 bg-gradient-to-r from-[#D97706] to-[#C8102E] transition-all duration-300 group-hover:w-full" />
-                    <p className="text-sm font-black uppercase tracking-tight text-[#0B1528] transition-colors group-hover:text-[#D97706]">
+                    <p className="text-xs sm:text-sm font-black uppercase tracking-tight text-[#0B1528] transition-colors group-hover:text-[#D97706]">
                       {div.name}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-600 font-bold">
@@ -654,7 +656,7 @@ export const LandingPage = () => {
 
       {/* Membership Callout */}
       <RevealSection id="membership" className="py-12 bg-slate-50/70 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
               05 / Enrollment
@@ -667,14 +669,14 @@ export const LandingPage = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-4">
-            <Link to="/login" className={BTN_TACTILE_RED}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3.5 sm:gap-4 w-full lg:w-auto">
+            <Link to="/login" className={`${BTN_TACTILE_RED} w-full sm:w-auto`}>
               <span>Sign In to Portal</span>
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/20 text-xs transition-transform duration-200 group-hover:translate-x-1">
                 &rarr;
               </span>
             </Link>
-            <Link to="/signup" className={BTN_TACTILE_DARK}>
+            <Link to="/signup" className={`${BTN_TACTILE_DARK} w-full sm:w-auto`}>
               <span>Register Athlete</span>
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#F59E0B]/20 text-[#B45309] text-sm transition-transform duration-200 group-hover:rotate-90">
                 +
@@ -685,13 +687,13 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Common Questions (FAQ Accordion) */}
-      <RevealSection id="faq" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-4xl mx-auto px-6 lg:px-10">
-          <div className="text-center mb-8">
+      <RevealSection id="faq" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="text-center mb-7 sm:mb-8">
             <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
               06 / Common Questions
             </span>
-            <h2 className="text-3xl font-black uppercase tracking-tight text-[#0B1528]">
+            <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#0B1528]">
               Good to Know Before You Join
             </h2>
           </div>
@@ -703,13 +705,13 @@ export const LandingPage = () => {
                 <div key={faq.q} className="bg-white">
                   <button
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="group w-full px-6 py-4 flex items-center justify-between text-left gap-4 hover:bg-slate-50 transition-colors active:bg-slate-100"
+                    className="group w-full px-4 sm:px-6 py-4 flex items-center justify-between text-left gap-3 sm:gap-4 hover:bg-slate-50 transition-colors active:bg-slate-100"
                   >
                     <span className="text-sm sm:text-[15px] font-bold text-[#0B1528]">
                       {faq.q}
                     </span>
                     <span
-                      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-base font-black transition-all duration-200 ${
+                      className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border text-base font-black transition-all duration-200 ${
                         isOpen
                           ? 'bg-[#C8102E] border-[#8E081F] text-white rotate-45 shadow-[0_3px_0_#7F071B]'
                           : 'bg-white border-slate-300 text-[#0B1528] shadow-[0_3px_0_#CBD5E1] group-hover:border-[#C8102E] group-hover:text-[#C8102E]'
@@ -719,9 +721,9 @@ export const LandingPage = () => {
                     </span>
                   </button>
                   <div
-                    className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}
+                    className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'}`}
                   >
-                    <p className="px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+                    <p className="px-4 sm:px-6 pb-5 text-sm text-slate-600 leading-relaxed">
                       {faq.a}
                     </p>
                   </div>
@@ -733,14 +735,14 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Location & Contact Section */}
-      <RevealSection id="contact" className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <RevealSection id="contact" className="py-12 sm:py-14 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-5">
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8102E] block mb-2">
                 07 / Visit &amp; Contact
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-tight text-[#0B1528]">
+              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight text-[#0B1528]">
                 Train With Us at the Gym.
               </h2>
               <div className="w-20 h-[4px] bg-gradient-to-r from-[#C8102E] to-[#F59E0B] mt-4" />
@@ -748,12 +750,12 @@ export const LandingPage = () => {
                 Parents and athletes are welcome to visit during Monday–Friday batch hours, message Head Coach Pravin Gohil on WhatsApp, or follow daily updates on Instagram.
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3.5">
+              <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3.5">
                 <a
                   href="https://wa.me/918898081150?text=Hi%20Lion%20Heart%20Boxing%20Club%2C%20I%20would%20like%20to%20know%20more%20about%20joining."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center rounded-xl bg-[#25D366] p-1 pr-5 text-white text-[12px] font-black tracking-[0.08em] uppercase border border-[#169C47] shadow-[0_5px_0_#127A37,0_10px_20px_rgba(37,211,102,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#1EB857] active:translate-y-[4px] active:shadow-[0_1px_0_#127A37]"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center sm:justify-start rounded-xl bg-[#25D366] p-1 pr-5 text-white text-[12px] font-black tracking-[0.08em] uppercase border border-[#169C47] shadow-[0_5px_0_#127A37,0_10px_20px_rgba(37,211,102,0.28)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#1EB857] active:translate-y-[4px] active:shadow-[0_1px_0_#127A37]"
                 >
                   <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-black/15 transition-transform duration-200 group-hover:scale-105">
                     <WhatsAppIcon className="w-4 h-4" />
@@ -764,7 +766,7 @@ export const LandingPage = () => {
                   href="https://www.instagram.com/lionheartboxingclub/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center rounded-xl bg-white p-1 pr-5 text-[#0B1528] text-[12px] font-black tracking-[0.08em] uppercase border border-slate-300 shadow-[0_5px_0_#CBD5E1] transition-all duration-150 hover:-translate-y-0.5 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white hover:border-transparent hover:shadow-[0_5px_0_#8134AF,0_10px_20px_rgba(221,42,123,0.28)] active:translate-y-[4px] active:shadow-none"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center sm:justify-start rounded-xl bg-white p-1 pr-5 text-[#0B1528] text-[12px] font-black tracking-[0.08em] uppercase border border-slate-300 shadow-[0_5px_0_#CBD5E1] transition-all duration-150 hover:-translate-y-0.5 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white hover:border-transparent hover:shadow-[0_5px_0_#8134AF,0_10px_20px_rgba(221,42,123,0.28)] active:translate-y-[4px] active:shadow-none"
                 >
                   <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white transition-all duration-200 group-hover:bg-none group-hover:bg-white/20 group-hover:scale-105">
                     <InstagramIcon className="w-4 h-4" />
@@ -775,7 +777,7 @@ export const LandingPage = () => {
                   href={MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={BTN_TACTILE_DARK}
+                  className={`${BTN_TACTILE_DARK} w-full sm:w-auto`}
                 >
                   <span>Get Directions</span>
                   <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-[#0B1528] text-xs transition-transform duration-200 group-hover:translate-x-1">
@@ -851,25 +853,25 @@ export const LandingPage = () => {
       </RevealSection>
 
       {/* Footer */}
-      <footer className="bg-[#F4F6F9] text-[#0B1528] border-t border-slate-300">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+      <footer className="bg-[#F4F6F9] text-[#0B1528] border-t border-slate-300 pb-20 sm:pb-5">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-6 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
             <img
               src={lionHeartLogo}
               alt="Lion Heart Boxing Club"
-              className="w-16 h-16 object-contain"
+              className="w-14 h-14 sm:w-16 sm:h-16 object-contain"
             />
             <div className="leading-tight">
               <p className="text-xs font-black uppercase tracking-[0.12em] text-[#0B1528]">
                 Lion Heart Boxing Club
               </p>
-              <p className="text-[11px] text-slate-600">
+              <p className="text-[11px] text-slate-600 mt-0.5">
                 Head Coach: Pravin Gohil &bull; 30+ Yrs in Boxing &bull; 20+ Yrs Coaching
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
             <a
               href="https://wa.me/918898081150"
               target="_blank"
@@ -890,7 +892,7 @@ export const LandingPage = () => {
               <InstagramIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110" />
               <span>Instagram</span>
             </a>
-            <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">
+            <p className="w-full sm:w-auto text-[10px] uppercase tracking-[0.12em] text-slate-500">
               &copy; 2026 Lion Heart Boxing Club. All Rights Reserved.
             </p>
           </div>
@@ -903,7 +905,7 @@ export const LandingPage = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="group fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1EB857] text-white text-xs font-black uppercase tracking-[0.1em] px-5 py-3.5 shadow-[0_10px_25px_rgba(37,211,102,0.45)] ring-4 ring-white/80 transition-all duration-300 hover:-translate-y-1.5 hover:scale-105 active:scale-95 animate-bounce"
+        className="group fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1EB857] text-white text-[11px] sm:text-xs font-black uppercase tracking-[0.1em] px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_10px_25px_rgba(37,211,102,0.45)] ring-4 ring-white/80 transition-all duration-300 hover:-translate-y-1.5 hover:scale-105 active:scale-95 animate-bounce"
         style={{ animationDuration: '3s' }}
       >
         <WhatsAppIcon className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12" />

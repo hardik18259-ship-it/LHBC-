@@ -1,19 +1,37 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export const RoleGuard = ({ allowedRoles, children }) => {
-  const { user } = useAuth();
+const ROLE_ROUTES = {
+  admin: '/admin/dashboard',
+  coach: '/coach/dashboard',
+  boxer: '/boxer/dashboard',
+};
+
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('lionheart_auth_user') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export const RoleGuard = ({ allowedRoles = [], children }) => {
+  const location = useLocation();
+  const auth = useAuth();
+  const user = auth?.user ?? readStoredUser();
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
-  if (!allowedRoles.includes(user.role)) {
-    // Redirect to respective dashboard if unauthorized for this specific role route
-    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    if (user.role === 'coach') return <Navigate to="/coach/dashboard" replace />;
-    return <Navigate to="/boxer/dashboard" replace />;
+  const role = user.role || 'boxer';
+  if (!allowedRoles.includes(role)) {
+    const target = ROLE_ROUTES[role] || '/login';
+    if (target === location.pathname) {
+      return <Navigate to="/login" replace />;
+    }
+    return <Navigate to={target} replace />;
   }
 
   return children;
